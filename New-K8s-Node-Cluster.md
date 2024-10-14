@@ -22,7 +22,6 @@ On your management machine, you will need,
 * `~/common/inventory.yaml` has valid [inventory.yaml](https://github.com/benjaminpieplow/automation/blob/main/common/inventory.yaml) (hint: replace proxbar)
 
 
-
 You can test this with,
 
 ```
@@ -82,13 +81,39 @@ Where,
 ### Test connection to the VM
 To skip mucking around with passwords, I don't set one, which means Ubuntu won't let you log into the machine. To get around this, check DHCP for IPs and SSH in using,
 ```
-ssh root@10.0.0.1 (to be continued)
+ssh root@10.0.0.1 -i ~/.kube/id_mgmt_ed25519
 ```
 
 
 # Configure VMs for Kubernetes
 ## Prerequisites
 This assumes you are working from a management machine that is *not* going to be part of the cluster. It requires,
+
+* [Ansible installed](https://github.com/benjaminpieplow/automation/blob/main/bash/scripts/ansible_install.sh)
+* `~/common/inventory.yaml` has valid [inventory.yaml](https://github.com/benjaminpieplow/automation/blob/main/common/inventory.yaml) (hint: fill in k8s)
+* K8s Nodes reachable via SSH
+
+You can test this with,
+
+```
+ansible-playbook -vvvv --inventory $inventoryDir --limit k8s ~/source/automation/ansible/playbooks/test_host.yaml
+```
+
+The output will include some JSON containing,
+```
+PLAY RECAP **********
+<host1>        : ok=2
+<host2>        : ok=2
+<host3>        : ok=2
+```
+
+## Steps
+### Prep K8s
+This either works, or your day gets long.
+
+```
+ansible-playbook --inventory $inventoryDir --limit k8s --tags "oobe" ~/source/automation/kubernetes/oobe/provision_k8s_node-cri-o.yaml
+```
 
 
 # Screwed up?
@@ -102,3 +127,9 @@ Where,
 
 * `proxmox_node_name` is the name of your Proxmox node in `~/common/auth/proxmox.yaml`
 * `vmid` is the ID of the VM to nonexist
+
+You may also need to delete the old node's SSH keys,
+
+```
+ssh-keygen -f "~/.ssh/known_hosts" -R "10.0.0.101"
+```
