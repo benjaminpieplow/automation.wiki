@@ -87,6 +87,8 @@ ssh root@10.0.0.1 -i ~/.kube/id_mgmt_ed25519
 
 
 # Configure VMs for Kubernetes
+This uses a Playbook to bring VMs into a ready-to-join state. It was built on the Ubuntu Jammy templates created above.
+
 ## Prerequisites
 This assumes you are working from a management machine that is *not* going to be part of the cluster. It requires,
 
@@ -117,6 +119,33 @@ ansible-playbook --inventory $inventoryDir --limit k8s --tags "oobe" ~/source/au
 ```
 
 # Create a Cluster
+A Kubernetes cluster is administered from a cluster member often called a Master Node. This step configures this node, it therefore must be done before joining nodes to the cluster.
+
+## Prerequisites
+This assumes you are working from a management machine that is *not* going to be part of the cluster. It requires,
+* [kubectl installed](https://github.com/benjaminpieplow/automation/wiki/New-K8s-Node-Cluster#install-kubectl)
+
+```
+# SSH to the node you want as master
+#TODO: Test if this works with DNS (#TODO, fix DNS...)
+ssh -i ~/.ssh/id_ed25519_ansible root@$MASTER_NODE_IP
+
+# Create the cluster (WARNING: This command outputs a `kubeadm join ...` command. **SAVE THAT**)
+kubeadm init --apiserver-advertise-address=$MASTER_NODE_IP --pod-network-cidr=192.168.0.0/16
+
+```
+
+## Grab the cluster's administration/connection info
+Note: copy this into whatever host you use to administer the cluster. Run this from your management machine
+
+```
+mkdir -p $HOME/.kube
+scp -i ~/.ssh/id_ed25519_ansible root@$MASTER_NODE_IP:/etc/kubernetes/admin.conf ~/.kube/config
+#sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+
+`kubectl` will now connect to the newly created cluster, you can test it with `kubectl get nodes` To install kubectl, see below.
 
 
 # Screwed up?
@@ -136,3 +165,45 @@ You may also need to delete the old node's SSH keys,
 ```
 ssh-keygen -f "~/.ssh/known_hosts" -R "10.0.0.101"
 ```
+
+# Prepare the Management Machine
+This is a machine used to administer the Kubernetes cluster; it's not required for a cluster to run, nor bound to a single cluster. You will, however, need one.
+
+## Install kubectl
+Kubectl will act as the primary interface between you and your clusters.
+
+1. Download cubectl
+
+`curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"`
+
+2. Validate (can probably skip this step)
+
+`curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl.sha256"`
+
+Then,
+
+`echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check`
+
+3. Install
+
+`sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl`
+
+
+## Install the kubectl-calico plugin on your management machine
+Optional; required to administer calico networks. 
+
+Grab the binary:
+
+`curl -L https://github.com/projectcalico/calico/releases/latest/download/calicoctl-linux-amd64 -o kubectl-calico`
+
+Promote it:
+
+`chmod +x kubectl-calico`
+
+Install it:
+
+`sudo cp kubectl-calico /usr/local/bin`
+
+Test it (expected output: "kubectl-calico [options] <command> [<args>...]"):
+
+`kubectl calico -h`
