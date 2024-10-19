@@ -125,14 +125,25 @@ A Kubernetes cluster is administered from a cluster member often called a Master
 This assumes you are working from a management machine that is *not* going to be part of the cluster. It requires,
 * [kubectl installed](https://github.com/benjaminpieplow/automation/wiki/New-K8s-Node-Cluster#install-kubectl)
 
+This also assumes a good deal of "you know what you are doing". Generic, I know; here are some lessons I learned the hard way.
+
+* DNS can be used to address nodes in *most* scenarios; for cluster administration, making that IP static can save you a respectable amount of ouch.
+* You need to know how [cluster networking](https://kubernetes.io/docs/concepts/cluster-administration/networking/) works, why you need Calico *and* NGINX, and why you will never (want to) reach the `--pod-network-cidr` range from your routed network.
+
+### Cluster Network
+Kubernetes is kind-of built on IPv4 "for" IPv6, in that it expects generous IP ranges. It will happily eat a /16; in exchange, they're generally not expected to be routed outside the cluster (IE, the cluster handles routing). If using a SARCASM network plan, 192.168.0.0/16 can be used for this purpose.
+
+## Steps
+
+1. SSH to the node you want as master
 ```
-# SSH to the node you want as master
-#TODO: Test if this works with DNS (#TODO, fix DNS...)
-ssh -i ~/.ssh/id_ed25519_ansible root@$MASTER_NODE_IP
+ssh -i ~/.ssh/id_mgmt_ed25519 root@$MASTER_NODE
+```
+2. Create the cluster
 
-# Create the cluster (WARNING: This command outputs a `kubeadm join ...` command. **SAVE THAT**)
+Note: This command outputs a `kubeadm join ...` command. **SAVE THAT!** You can skip "Grab the cluster's administration/connection info" with this output.
+```
 kubeadm init --apiserver-advertise-address=$MASTER_NODE_IP --pod-network-cidr=192.168.0.0/16
-
 ```
 
 ## Grab the cluster's administration/connection info
