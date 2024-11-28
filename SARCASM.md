@@ -6,6 +6,6 @@ One key requirement of SARCASM was to allow two previously disconnected networks
 # General Ranges
 SARCASM "eats" all 3 major network ranges, giving each one a scope.
 
-* `10.0.0.0/8` are "global routed" networks, and _must_ be unique across the entire administrative scope
-* `172.16.0.0/16` are "local routed" networks, they _must_ be unique to a Microsite and _may_ be unique to an entity
-* `192.168.0.0/16` are "not routed" networks, SARCASM-compliant routers _should_ discard these
+* `10.0.0.0/8` are "global routed" networks, and _must_ be unique across the entire administrative scope. SARCASM-compliant routers _must_ route these to their destination.
+* `172.16.0.0/16` are "local routed" networks, they _must_ be unique to a Microsite and _may_ be unique to an entity. SARCASM-compliant routers _may_ route these at the discretion of the site administrator.
+* `192.168.0.0/16` are "not routed" networks. SARCASM-compliant routers _should_ be able to discard these.

@@ -146,6 +146,12 @@ Note: This command outputs a `kubeadm join ...` command. **SAVE THAT!** You can 
 kubeadm init --apiserver-advertise-address=$MASTER_NODE_IP --pod-network-cidr=192.168.0.0/16
 ```
 
+Forgot to save it? Get a fresh join command with
+
+```
+kubeadm token create --print-join-command
+```
+
 ## Grab the cluster's administration/connection info
 Note: copy this into whatever host you use to administer the cluster. Run this from your management machine
 
@@ -158,8 +164,44 @@ scp -i ~/.ssh/id_ed25519_ansible root@$MASTER_NODE_IP:/etc/kubernetes/admin.conf
 
 `kubectl` will now connect to the newly created cluster, you can test it with `kubectl get nodes` To install kubectl, see below.
 
+## Join worker nodes to cluster
+Run the `kubeadm join` command on each worker node.
+
+## Configure cluster networking
+Straight from [Install Calico](https://docs.tigera.io/calico/latest/getting-started/kubernetes/self-managed-onprem/onpremises#install-calico).
+
+On your management machine, run
+
+```
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.1/manifests/tigera-operator.yaml
+```
+
+Next, download a file you _think_ you will customize.
+```
+mkdir ~/k8s-admin
+curl https://raw.githubusercontent.com/projectcalico/calico/v3.29.1/manifests/custom-resources.yaml -O
+# nano custom-resources.yaml
+kubectl create -f custom-resources.yaml
+```
+
+Befor moving on to the next step, a prayer is _strongly_ suggested. A shot works too.
+
+```
+watch kubectl get pods -n calico-system
+```
+
+You should see a result similar to the below.
+```
+NAMESPACE     NAME                READY   STATUS                  RESTARTS         AGE
+kube-system   calico-node-txngh   1/1     Running                   0              54s
+```
+
+## Configure an ingress (NGINX)
+
 
 # Screwed up?
+🤣 troubleshooting? You fool! You're going to ☢️ the thing and start over.
+
 Quickly get rid of a cluster by running this a few times,
 ```
 ansible-playbook --inventory $inventoryDir ~/source/automation/ansible/playbooks/proxmox/destroy-vm.yaml \
