@@ -277,6 +277,20 @@ NAME                                       READY   STATUS    RESTARTS       AGE
 ingress-nginx-controller-cbcf8bf58-s9klv   1/1     Running   6 (5m7s ago)   8m15s
 ```
 
+### Configure downstream load balancer (NGINX on OPNsense)
+This section is very specific to my homelab, but chances are the steps will be the same if you use your own upstream, so it might help.
+
+For each worker node,
+
+- Create an Upstream Server
+  - Description: Something useful
+  - Server: FQDN of the node (IP should work, haven't tested it though)
+  - Port: Port set above (`31443` recommended)
+
+When creating upstream servers:
+
+- If using port `31443`, make sure to either uncheck "TLS: Verify Certificate", or ensure NGINX trusts the server certificates
+
 ## Add cluster storage
 Recommended reading: [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes). Through some dark magic, NFS seems to punch in the same weight-class as AzureFile and CephFS, so I will use that. This guide expects that you have an NFS share already, which can be accessed from all of your nodes. `nfs-utils` has been pre-installed on your hosts, for your convenience.
 
