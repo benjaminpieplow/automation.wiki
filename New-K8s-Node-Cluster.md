@@ -253,7 +253,7 @@ You can test your configuration with:
 ```
 helm upgrade --install ingress-nginx ingress-nginx \
   --repo https://kubernetes.github.io/ingress-nginx \
-  -f ./nginx_overrides.yaml \
+  -f ./nginx_config.yaml \
   --namespace ingress-nginx --create-namespace \
   --dry-run >> plan.yaml
 ```
@@ -262,7 +262,7 @@ Once that looks good, cross your fingers and _fire_.
 ```
 helm upgrade --install ingress-nginx ingress-nginx \
   --repo https://kubernetes.github.io/ingress-nginx \
-  -f ./nginx_overrides.yaml \
+  -f ./nginx_config.yaml \
   --namespace ingress-nginx --create-namespace
 ```
 
