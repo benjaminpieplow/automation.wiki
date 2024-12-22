@@ -68,8 +68,8 @@ ansible-playbook -vvvv --inventory $inventoryDir ~/source/automation/ansible/pla
 
 ```
 inventoryDir="/home/brohner/common/inventory.yaml"
-ansible-playbook -vvvv --inventory $inventoryDir ~/source/automation/ansible/playbooks/proxmox/new-US-2204-k8s.yaml \
--e "vm_ram_max=8192 vm_ram_startup=2048 vm_name=k8s01 proxmox_node_name=cluster_foo"
+ansible-playbook --inventory $inventoryDir ~/source/automation/ansible/playbooks/proxmox/new-US-2204-k8s.yaml \
+-e "vm_ram_max=8192 vm_ram_startup=2048 proxmox_node_name=node-foo vm_nic0_vlan=1 vm_name=vm-bar vm_id=123"
 ```
 
 Where,
@@ -77,7 +77,9 @@ Where,
 * `vm_ram_max` is max ballooning RAM
 * `vm_ram_startup` is RAM at startup
 * `vm_name` is hostname of the VM (also used in Proxmox)
+* `vm_id` is the ID the VM will get in Proxmox
 * `proxmox_node_name` is the name of your Proxmox node in `~/common/auth/proxmox.yaml`
+* `vm_nic0_vlan` is the ID of the VLAN the VM's primary NIC will be tagged with
 
 ### Test connection to the VM
 To skip mucking around with passwords, I don't set one, which means Ubuntu won't let you log into the machine. To get around this, check DHCP for IPs and SSH in using,
